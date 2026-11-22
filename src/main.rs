@@ -1,18 +1,14 @@
-use axum::{
-    Router,
-    extract::{Path, Query},
-    routing::get,
-};
-use std::collections::HashMap;
+use crate::state::AppState;
+mod handlers;
+mod models;
+mod routes;
+mod state;
 
 #[tokio::main]
 async fn main() {
+    let state = AppState::new();
+    let app = routes::app(state);
     let addr = "0.0.0.0:4000";
-    let app = Router::new()
-        .route("/", get(root))
-        .route("/health", get(get_health))
-        .route("/tasks", get(list_tasks).post(create_tasks))
-        .route("/tasks/{id}", get(get_task));
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     println!("Task BE is running on http://{}", addr);
@@ -20,23 +16,26 @@ async fn main() {
     axum::serve(listener, app).await.unwrap();
 }
 
-async fn root() -> &'static str {
-    "Task BE is alive"
-}
-
-async fn get_health() -> &'static str {
-    "OK"
-}
-
-async fn list_tasks(Query(params): Query<HashMap<String, String>>) -> String {
-    let filter = params
-        .get("done")
-        .map_or("everything".to_string(), |v| format!("done={}", v));
-    format!("Listening Tasks and filter: {}", filter)
-}
-async fn create_tasks() -> &'static str {
-    "A task will be created here"
-}
-async fn get_task(Path(id): Path<u32>) -> String {
-    format!("the task is {}", id)
-}
+// async fn list_tasks() -> Json<Vec<Task>> {
+//     // let filter = params
+//     //     .get("done")
+//     //     .map_or("everything".to_string(), |v| format!("done={}", v));
+//     // format!("Listening Tasks and filter: {}", filter)
+//     Json(seed_tasks())
+// }
+// async fn create_tasks(Json(payload): Json<CreateTask>) -> (StatusCode, Json<Task>) {
+//     let task = Task {
+//         id: 99,
+//         title: payload.title,
+//         done: false,
+//     };
+//     (StatusCode::CREATED, Json(task))
+// }
+// async fn get_task(Path(id): Path<u32>) -> Result<Json<Task>, StatusCode> {
+//     let tasks = seed_tasks();
+//     tasks
+//         .into_iter()
+//         .find(|task| task.id == id)
+//         .map(Json)
+//         .ok_or(StatusCode::NOT_FOUND)
+// }
