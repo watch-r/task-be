@@ -7,6 +7,15 @@ use axum::{
 use crate::AppState;
 use crate::models::{CreateTask, Task, UpdateTask};
 
+#[utoipa::path(
+    post,
+    path = "/tasks",
+    tag = "Tasks",
+    request_body = CreateTask,
+    responses(
+        (status = 201, description = "Task created successfully", body = Task)
+    )
+)]
 pub async fn create(
     State(state): State<AppState>,
     Json(payload): Json<CreateTask>,
@@ -24,11 +33,31 @@ pub async fn create(
     (StatusCode::CREATED, Json(task))
 }
 
+#[utoipa::path(
+    get,
+    path = "/tasks",
+    tag = "Tasks",
+    responses(
+        (status = 200, description = "List all tasks", body = [Task])
+    )
+)]
 pub async fn list(State(state): State<AppState>) -> Json<Vec<Task>> {
     let tasks = state.tasks.lock().unwrap();
     Json(tasks.clone())
 }
 
+#[utoipa::path(
+    get,
+    path = "/tasks/{id}",
+    tag = "Tasks",
+    params(
+        ("id" = u32, Path, description = "Task ID")
+    ),
+    responses(
+        (status = 200, description = "Task found", body = Task),
+        (status = 404, description = "Task not found")
+    )
+)]
 pub async fn get_one(
     State(state): State<AppState>,
     Path(id): Path<u32>,
@@ -41,6 +70,19 @@ pub async fn get_one(
         .ok_or(StatusCode::NOT_FOUND)
 }
 
+#[utoipa::path(
+    patch, // Change to `patch` if your route uses `.patch(...)`
+    path = "/tasks/{id}",
+    tag = "Tasks",
+    params(
+        ("id" = u32, Path, description = "Task ID")
+    ),
+    request_body = UpdateTask,
+    responses(
+        (status = 200, description = "Task updated", body = Task),
+        (status = 404, description = "Task not found")
+    )
+)]
 pub async fn update(
     State(state): State<AppState>,
     Path(id): Path<u32>,
@@ -61,6 +103,18 @@ pub async fn update(
     Ok(Json(task.clone()))
 }
 
+#[utoipa::path(
+    delete,
+    path = "/tasks/{id}",
+    tag = "Tasks",
+    params(
+        ("id" = u32, Path, description = "Task ID")
+    ),
+    responses(
+        (status = 204, description = "Task deleted"),
+        (status = 404, description = "Task not found")
+    )
+)]
 pub async fn delete(State(state): State<AppState>, Path(id): Path<u32>) -> StatusCode {
     let mut tasks = state.tasks.lock().unwrap();
     let before = tasks.len();
