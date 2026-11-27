@@ -1,7 +1,32 @@
-### Task POST request Check
+### 1. List the seeded tasks
+GET http://localhost:4000/tasks
+
+### 2. Task POST request Check
 POST http://localhost:4000/tasks
 Content-Type: application/json
 
 {
   "title": "Go to Hajj"
 }
+
+### 3. Fetch just one task
+GET http://localhost:4000/tasks/2
+
+### 4. Mark task as done
+PATCH http://localhost:4000/tasks/2
+Content-Type: application/json
+
+{
+  "done": true
+}
+
+### 5. Title change to task
+PATCH http://localhost:4000/tasks/2
+Content-Type: application/json
+
+{
+  "title": "Prayed Salah 1 times"
+}
+
+### 6. Delete a task
+DELETE http://localhost:4000/tasks/4

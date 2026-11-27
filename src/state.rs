@@ -8,7 +8,7 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new() -> Self{
+    pub fn new() -> Self {
         let seed = vec![
             Task {
                 id: 1,
@@ -25,6 +25,10 @@ impl AppState {
                 title: "Give Zakat".to_string(),
                 done: false,
             },
-        ]
+        ];
+        Self {
+            tasks: Arc::new(Mutex::new(seed)),
+            next_id: Arc::new(Mutex::new(4)),
+        }
     }
 }

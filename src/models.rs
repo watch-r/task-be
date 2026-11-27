@@ -14,6 +14,7 @@ pub struct CreateTask {
 
 #[derive(Deserialize)]
 pub struct UpdateTask {
+    // used option because we can either update the value or do not update it. so the answer is update or none
     pub title: Option<String>,
     pub done: Option<bool>,
 }
